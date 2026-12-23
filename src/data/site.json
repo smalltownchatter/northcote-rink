@@ -5,5 +5,8 @@
   "email": "northcotencc@gmail.com",
   "street": "404 Northcote Rink Road",
   "town": "Renfrew, ON, K7V 3Z6",
-  "social": []
+  "social": [
+    { "name": "Facebook", "url": "https://www.facebook.com/NorthcoteCommunityCenter" },
+    { "name": "Instagram", "url": "https://www.instagram.com/northcote_community_center/" }
+  ]
 }

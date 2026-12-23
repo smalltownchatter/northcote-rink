@@ -28,7 +28,8 @@ const fullTitle = title ? `${title} | ${site.name}` : site.name;
     <meta property="og:image" content={new URL('/images/share.jpg', Astro.site)} />
     <meta property="og:image:alt" content="Children skating on the outdoor rink at Northcote on a winter night" />
     <meta name="theme-color" content="#791F31" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <slot name="head" />
   </head>
   <body>
