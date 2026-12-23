@@ -1,0 +1,20 @@
+---
+import type { Prices } from '../lib/types.ts';
+import { money } from '../lib/format.ts';
+
+interface Props { prices: Prices }
+const { prices } = Astro.props;
+const options = [
+  { name: 'Community Centre Rental', price: money(prices.hourly), unit: 'hour', includes: ['Community centre building', 'Two kitchens', 'Hourly bookings'] },
+  { name: 'Rink and Building Rental', price: money(prices.daily), unit: 'day', includes: ['Outdoor rink', 'Community centre building', 'Full-day booking'] },
+];
+---
+<div class="rental-options">
+  {options.map((option) => (
+    <div class="panel">
+      <h3>{option.name}</h3>
+      <p class="price"><strong>{option.price}</strong> / {option.unit}</p>
+      <ul class="ticks">{option.includes.map((item) => <li>{item}</li>)}</ul>
+    </div>
+  ))}
+</div>

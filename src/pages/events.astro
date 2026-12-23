@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import EventCard from '../components/EventCard.astro';
+import PageTitle from '../components/PageTitle.astro';
+import { loadPublic } from '../lib/content.ts';
+import { upcoming } from '../lib/format.ts';
+
+const events = upcoming(await loadPublic('events'));
+---
+<Base title="Events" description="Upcoming community events at Northcote Community Centre.">
+  <PageTitle title="Events" intro="Join us throughout the year for community gatherings, including our annual winter carnival." />
+  <div class="wrap section stack">
+    {events.map((event, i) => <EventCard event={event} eager={i === 0} />)}
+    {events.length === 0 && <p class="lead">There are no upcoming events posted right now. Please check back soon.</p>}
+  </div>
+</Base>

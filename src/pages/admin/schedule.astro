@@ -1,0 +1,44 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { requireAdmin } from '../../lib/admin.ts';
+import { load, save } from '../../lib/content.ts';
+import { FormError, parseSchedule } from '../../lib/forms.ts';
+
+const denied = requireAdmin(Astro);
+if (denied) return denied;
+
+let error: string | null = null;
+let entered: FormData | null = null;
+if (Astro.request.method === 'POST') {
+  entered = await Astro.request.formData();
+  try {
+    await save('schedule', parseSchedule(entered));
+    return Astro.redirect('/admin/schedule/?saved', 303);
+  } catch (cause) {
+    if (!(cause instanceof FormError)) throw cause;
+    error = cause.message;
+  }
+}
+const schedule = await load('schedule');
+const fields = [
+  ['daytime', 'Daytime skating'],
+  ['weekdayLights', 'Outdoor lights on weekdays'],
+  ['weekendLights', 'Outdoor lights on Friday and Saturday nights'],
+  ['canteenHours', 'Canteen hours'],
+  ['washrooms', 'Washrooms'],
+] as const;
+const value = (name: keyof typeof schedule) => (entered ? String(entered.get(name) ?? '') : schedule[name]);
+---
+<Admin title="Skating schedule" error={error}>
+  <form method="POST" class="form">
+    {fields.map(([name, label]) => (
+      <div class="field"><label for={name}>{label}</label><input id={name} name={name} value={value(name)} required /></div>
+    ))}
+    <div class="field">
+      <label for="rules">Rink rules <span>(optional)</span></label>
+      <textarea id="rules" name="rules" rows="8" aria-describedby="rules-hint">{value('rules')}</textarea>
+      <p class="form__hint" id="rules-hint">Put each rule on its own line. The rules section stays hidden while this is empty.</p>
+    </div>
+    <button class="button button--large">Save schedule</button>
+  </form>
+</Admin>

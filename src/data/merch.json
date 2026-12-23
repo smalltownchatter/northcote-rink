@@ -1,0 +1,15 @@
+[
+  { "name": "Hooded sweatshirts", "details": "Red or green", "price": null, "image": "merch-hoodie-green", "widths": [480, 800, 1179], "alt": "Green hooded sweatshirt with the Northcote Community Centre logo on the front" },
+  { "name": "Adult T-shirt", "details": "Grey, shown beside the red hooded sweatshirt", "price": null, "image": "merch-hoodies", "widths": [480, 800, 1179], "alt": "Grey Northcote T-shirt next to a red Northcote hooded sweatshirt" },
+  { "name": "1/4 zip pullover", "details": "Black, adult size", "price": null, "image": "merch-zip", "widths": [480, 800, 918], "alt": "Black quarter-zip pullover and black cap, each with a Northcote crest" },
+  { "name": "Youth T-shirts", "details": "Pink or black, youth size", "price": null, "image": "merch-tees", "widths": [480, 546], "fit": "contain", "alt": "Pink and black youth T-shirts with the Northcote crest" },
+  { "name": "Caps", "details": "Youth size in grey or black, adult size in black", "price": null, "image": "merch-caps", "widths": [480, 800, 1200], "alt": "Grey and black Northcote caps on a display table with toques" },
+  { "name": "Toques", "details": "Black, grey or ivory, adult size", "price": null, "image": "merch-toques", "widths": [480, 800, 1200], "alt": "Grey and black knitted toques with the Northcote crest" },
+  { "name": "Insulated travel cup", "details": "Several colours", "price": 25, "image": "merch-cups", "widths": [480, 800, 1200], "alt": "Insulated travel cups in nine colours, each with the Northcote crest" },
+  { "name": "Tree ornament", "details": "Pictures the community centre building", "price": 8, "image": "merch-ornament", "widths": [353], "alt": "Round wooden ornament with a drawing of the Northcote Community Centre building" },
+  { "name": "Hockey puck", "details": "Crest in several colours", "price": 5, "image": "merch-pucks", "widths": [480, 800, 1200], "alt": "Hockey pucks with the Northcote crest in different colours" },
+  { "name": "Keychain", "details": "Brown, red or black", "price": 5, "image": "merch-keychains", "widths": [480, 800, 885], "alt": "Brown, red and black Northcote keychains" },
+  { "name": "Can koozies", "details": "Multiple colours", "price": null, "image": "merch-koozies", "widths": [480, 546], "fit": "contain", "alt": "Four can koozies with the Northcote crest in green, blue and burgundy" },
+  { "name": "Sticker sheet", "details": "Winter and farm designs", "price": 2, "image": "merch-stickers", "widths": [480, 800, 1177], "alt": "Two sheets of Northcote stickers with winter and farm pictures" },
+  { "name": "Magnets, decals and temporary tattoos", "details": "Priced per item", "price": 2, "image": "merch-decals", "widths": [480, 800, 1200], "alt": "Round Northcote magnets and vinyl decals on a table" }
+]

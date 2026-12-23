@@ -1,0 +1,31 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { requireAdmin } from '../../lib/admin.ts';
+import { load, save } from '../../lib/content.ts';
+import { FormError, parsePrices } from '../../lib/forms.ts';
+
+const denied = requireAdmin(Astro);
+if (denied) return denied;
+
+let error: string | null = null;
+let entered: FormData | null = null;
+if (Astro.request.method === 'POST') {
+  entered = await Astro.request.formData();
+  try {
+    await save('prices', parsePrices(entered));
+    return Astro.redirect('/admin/prices/?saved', 303);
+  } catch (cause) {
+    if (!(cause instanceof FormError)) throw cause;
+    error = cause.message;
+  }
+}
+const prices = await load('prices');
+const value = (name: keyof typeof prices) => (entered ? String(entered.get(name) ?? '') : prices[name]);
+---
+<Admin title="Rental prices" error={error}>
+  <form method="POST" class="form">
+    <div class="field"><label for="hourly">Community Centre Rental, dollars per hour</label><input id="hourly" name="hourly" inputmode="decimal" value={value('hourly')} required /></div>
+    <div class="field"><label for="daily">Rink and Building Rental, dollars per day</label><input id="daily" name="daily" inputmode="decimal" value={value('daily')} required /></div>
+    <button class="button button--large">Save prices</button>
+  </form>
+</Admin>

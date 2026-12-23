@@ -1,0 +1,57 @@
+---
+import '@fontsource-variable/playfair-display';
+import '@fontsource-variable/source-sans-3';
+import '../styles/site.css';
+import '../styles/admin.css';
+
+interface Props {
+  title: string;
+  error?: string | null;
+  signedIn?: boolean;
+}
+const { title, error, signedIn = true } = Astro.props;
+const saved = Astro.url.searchParams.has('saved');
+const links = [
+  ['/admin/', 'Rink status'],
+  ['/admin/events/', 'Events'],
+  ['/admin/schedule/', 'Skating schedule'],
+  ['/admin/prices/', 'Rental prices'],
+] as const;
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+const current = (href: string) => (href === '/admin/' ? here === href : here.startsWith(href)) ? 'page' : undefined;
+---
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title} | Northcote volunteers</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header class="site-header">
+      <div class="wrap admin-header">
+        <p>Northcote volunteers</p>
+        <a href="/">View the website</a>
+      </div>
+      {signedIn && (
+        <nav class="wrap admin-nav" aria-label="Volunteer pages">
+          <ul>{links.map(([href, label]) => <li><a href={href} aria-current={current(href)}>{label}</a></li>)}</ul>
+        </nav>
+      )}
+    </header>
+    <main id="main" class="wrap admin-main" tabindex="-1">
+      <h1>{title}</h1>
+      {error && <p class="notice notice--error" role="alert">{error}</p>}
+      {saved && !error && <p class="notice" role="status">Saved. The website is up to date.</p>}
+      <slot />
+      {signedIn && (
+        <form method="POST" action="/admin/" class="sign-out">
+          <button class="button button--outline-dark" name="action" value="sign-out">Sign out</button>
+        </form>
+      )}
+    </main>
+  </body>
+</html>

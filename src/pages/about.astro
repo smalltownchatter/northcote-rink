@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import PageTitle from '../components/PageTitle.astro';
+import Photo from '../components/Photo.astro';
+export const prerender = true;
+---
+<Base title="About" description="The history of Northcote Community Centre, a former one-room school house built in 1927.">
+  <PageTitle title="Rooted in Our Community Since 1927" />
+  <div class="wrap section stack">
+    <div class="split">
+      <div class="prose">
+        <h2>From school house to community centre</h2>
+        <p>Northcote Community Centre is a former one-room school house (S.S. No. 6 Admaston-Northcote) built in 1927.</p>
+        <p>It remained in operation until 1966, and is now a community centre and outdoor rink.</p>
+        <p>It is well known from local author Mary Cook’s stories.</p>
+      </div>
+      <Photo class="rounded" name="chalkboard" alt="Chalkboard with “Welcome to Northcote” written in white chalk under a silver garland" sizes="(max-width: 1000px) 100vw, 560px" eager />
+    </div>
+    <figure class="figure">
+      <Photo class="rounded" name="painting-school" width={1200} height={900} alt="Painting of the brick Northcote school in green fields, with a flag at the front, a church down the road and part of a red building nearby" sizes="(max-width: 1000px) 100vw, 900px" />
+      <figcaption>The Northcote school around 1960, painted by Dorothy (Brisco) Crozier. The painting hangs in the community centre.</figcaption>
+    </figure>
+    <div class="split">
+      <Photo class="rounded" name="hall-wide" alt="Long tables and blue chairs in the main room, beside a decorated Christmas tree" sizes="(max-width: 1000px) 100vw, 560px" />
+      <div class="prose">
+        <h2>Still bringing people together</h2>
+        <p>From winter nights on the rink to celebrations with family and friends, Northcote has been a gathering place for generations.</p>
+        <div class="button-row">
+          <a class="button button--large" href="/rentals/">Explore Rentals</a>
+          <a class="button button--large button--outline-dark" href="/events/">View Events</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</Base>

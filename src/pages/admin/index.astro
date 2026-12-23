@@ -1,0 +1,63 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import RinkStatus from '../../components/RinkStatus.astro';
+import { adminPassword, isSignedIn, requireAdmin, signIn, signOut } from '../../lib/admin.ts';
+import { load, save } from '../../lib/content.ts';
+import { FormError, parseStatus } from '../../lib/forms.ts';
+
+let error: string | null = null;
+const form = Astro.request.method === 'POST' ? await Astro.request.formData() : null;
+
+if (form?.get('action') === 'sign-out') {
+  signOut(Astro);
+  return Astro.redirect('/admin/', 303);
+}
+if (form?.get('action') === 'sign-in') {
+  error = await signIn(Astro, String(form.get('password') ?? ''));
+  if (!error) return Astro.redirect('/admin/', 303);
+}
+
+requireAdmin(Astro); // Sets the no-store headers; this page shows the sign-in form itself.
+const signedIn = isSignedIn(Astro);
+
+if (signedIn && form?.get('action') === 'status') {
+  try {
+    await save('status', parseStatus(form));
+    return Astro.redirect('/admin/?saved', 303);
+  } catch (cause) {
+    if (!(cause instanceof FormError)) throw cause;
+    error = cause.message;
+  }
+}
+const status = signedIn ? await load('status') : null;
+---
+{status ? (
+  <Admin title="Rink status" error={error}>
+    <p>This is what visitors see right now:</p>
+    <RinkStatus status={status} />
+    <form method="POST" class="form">
+      <fieldset class="choices">
+        <legend>Is the rink open?</legend>
+        <label class="choice choice--open"><input type="radio" name="state" value="open" required checked={status.state === 'open'} /> Open</label>
+        <label class="choice choice--closed"><input type="radio" name="state" value="closed" required checked={status.state === 'closed'} /> Closed</label>
+      </fieldset>
+      <div class="field">
+        <label for="note">Note <span>(optional)</span></label>
+        <input id="note" name="note" maxlength="200" value={status.note} aria-describedby="note-hint" />
+        <p class="form__hint" id="note-hint">For example, why it is closed or when it may open again. Clear this box to remove the note.</p>
+      </div>
+      <button class="button button--large" name="action" value="status">Update rink status</button>
+    </form>
+  </Admin>
+) : (
+  <Admin title="Volunteer sign-in" error={error} signedIn={false}>
+    {adminPassword() ? (
+      <form method="POST" class="form">
+        <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required /></div>
+        <button class="button button--large" name="action" value="sign-in">Sign in</button>
+      </form>
+    ) : (
+      <p class="notice notice--error">Sign-in is not set up yet. Add an ADMIN_PASSWORD of at least 12 characters to the website’s Netlify environment variables, then redeploy.</p>
+    )}
+  </Admin>
+)}

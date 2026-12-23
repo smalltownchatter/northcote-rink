@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import PageTitle from '../components/PageTitle.astro';
+export const prerender = true;
+---
+<Base title="Thank you" noindex>
+  <PageTitle title="Thank you" intro="Your rental enquiry has been sent." />
+  <div class="wrap section"><a class="button button--large" href="/">Back to the homepage</a></div>
+</Base>

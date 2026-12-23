@@ -1,0 +1,56 @@
+---
+import site from '../data/site.json';
+import type { Prices } from '../lib/types.ts';
+import { money } from '../lib/format.ts';
+interface Props { prices: Prices }
+const { prices } = Astro.props;
+---
+<form class="form" name="rental-enquiry" method="POST" action="/thank-you/" id="enquiry-form">
+  <input type="hidden" name="form-name" value="rental-enquiry" />
+  <div class="visually-hidden" aria-hidden="true">
+    <label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+  <p class="form__hint">Fields marked “required” must be filled in.</p>
+  <div class="form__pair">
+    <div class="field"><label for="name">Name <span>(required)</span></label><input id="name" name="name" autocomplete="name" required /></div>
+    <div class="field"><label for="email">Email <span>(required)</span></label><input id="email" name="email" type="email" autocomplete="email" required /></div>
+    <div class="field"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" autocomplete="tel" /></div>
+    <div class="field"><label for="preferred-date">Preferred rental date <span>(required)</span></label><input id="preferred-date" name="preferred-date" type="date" required /></div>
+    <div class="field">
+      <label for="rental-type">Rental type <span>(required)</span></label>
+      <select id="rental-type" name="rental-type" required>
+        <option value="">Please choose</option>
+        <option value="Community Centre Rental">Community Centre Rental, {money(prices.hourly)} / hour</option>
+        <option value="Rink and Building Rental">Rink and Building Rental, {money(prices.daily)} / day</option>
+      </select>
+    </div>
+    <div class="field"><label for="event-type">Type of event</label><input id="event-type" name="event-type" aria-describedby="event-type-hint" /><p class="form__hint" id="event-type-hint">For example, a birthday party or a meeting</p></div>
+  </div>
+  <div class="field"><label for="additional-information">Additional information</label><textarea id="additional-information" name="additional-information" rows="5"></textarea></div>
+  <p class="notice notice--error" role="alert" id="enquiry-error" hidden>
+    Sorry, your enquiry did not go through. Please try again, call <a href={`tel:${site.phoneLink}`}>{site.phone}</a> or email <a href={`mailto:${site.email}`}>{site.email}</a>.
+  </p>
+  <button class="button button--large" type="submit">Send enquiry</button>
+</form>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#enquiry-form')!;
+  const error = document.querySelector<HTMLElement>('#enquiry-error')!;
+  const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    error.hidden = true;
+    button.disabled = true;
+    button.textContent = 'Sending…';
+    try {
+      const body = new URLSearchParams();
+      new FormData(form).forEach((value, name) => body.append(name, String(value)));
+      const response = await fetch('/forms.html', { method: 'POST', body });
+      if (!response.ok) throw new Error(`Form returned ${response.status}`);
+      location.assign('/thank-you/');
+    } catch {
+      error.hidden = false;
+      button.disabled = false;
+      button.textContent = 'Send enquiry';
+    }
+  });
+</script>

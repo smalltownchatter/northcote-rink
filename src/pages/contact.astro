@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import PageTitle from '../components/PageTitle.astro';
+import site from '../data/site.json';
+export const prerender = true;
+const map = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${site.street}, ${site.town}`)}`;
+---
+<Base title="Contact Us" description="Phone, email, address and directions for Northcote Community Centre.">
+  <PageTitle title="Contact Us" />
+  <div class="wrap section contact">
+    <section class="panel" aria-labelledby="phone"><h2 id="phone">Phone</h2><p><a href={`tel:${site.phoneLink}`}>{site.phone}</a></p></section>
+    <section class="panel" aria-labelledby="email"><h2 id="email">Email</h2><p><a href={`mailto:${site.email}`}>{site.email}</a></p></section>
+    <section class="panel" aria-labelledby="address"><h2 id="address">Address and directions</h2><p>{site.street}<br />{site.town}</p><a class="button button--large" href={map}>Get directions<span class="visually-hidden"> on Google Maps</span></a></section>
+    <section class="panel" aria-labelledby="book"><h2 id="book">Planning a gathering?</h2><p>Send us your date and we can go from there.</p><a class="button button--large" href="/rentals/#enquiry">Rental enquiry form</a></section>
+  </div>
+</Base>

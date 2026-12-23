@@ -1,0 +1,25 @@
+---
+interface Props {
+  name: string;
+  alt: string;
+  widths?: number[];
+  sizes: string;
+  width?: number;
+  height?: number;
+  eager?: boolean;
+  class?: string;
+}
+const { name, alt, widths = [480, 800, 1200], sizes, width = 1200, height = 800, eager = false, class: className } = Astro.props;
+const src = (size: number) => `/images/${name}-${size}.webp`;
+---
+<img
+  class={className}
+  src={src(widths[widths.length - 1]!)}
+  srcset={widths.map((size) => `${src(size)} ${size}w`).join(', ')}
+  sizes={sizes}
+  width={width}
+  height={height}
+  alt={alt}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+/>

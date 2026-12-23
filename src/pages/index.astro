@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro';
+import EventCard from '../components/EventCard.astro';
+import Photo from '../components/Photo.astro';
+import RentalOptions from '../components/RentalOptions.astro';
+import RinkStatus from '../components/RinkStatus.astro';
+import { loadPublic } from '../lib/content.ts';
+import { upcoming } from '../lib/format.ts';
+
+const [status, prices, events] = await Promise.all([loadPublic('status'), loadPublic('prices'), loadPublic('events')]);
+const next = upcoming(events)[0];
+
+const cards = [
+  { title: 'Public Skating', text: 'Lace up your skates and enjoy some time on the ice with family and friends.', link: 'View Skate Schedule', href: '/public-skating/', image: 'skating', alt: 'Children skating and playing hockey on the outdoor rink under the lights' },
+  { title: 'Community Events', text: 'Join us throughout the year for community gatherings, including our annual winter carnival.', link: 'View Events', href: '/events/', image: 'bake-table', alt: 'A table of homemade cookies, squares and fresh bread at a Northcote community event' },
+  { title: 'Facility Rentals', text: 'Host your next celebration, meeting or gathering at Northcote.', link: 'Explore Rentals', href: '/rentals/', image: 'hall', alt: 'The main room at Northcote with hardwood floors, chalkboards and tables set for a gathering' },
+];
+---
+<Base>
+  <section class="hero" aria-labelledby="hero-title">
+    <picture>
+      <source media="(max-width: 1200px)" srcset="/images/hero-skaters-600.webp 600w, /images/hero-skaters-1172.webp 1172w" sizes="100vw" width="1172" height="664" />
+      <img class="hero__image" src="/images/hero-1600.webp" srcset="/images/hero-1100.webp 1100w, /images/hero-1600.webp 1600w, /images/hero-2172.webp 2172w" sizes="100vw" width="2172" height="724" alt="Children in helmets and bright winter coats skating on Northcote’s outdoor rink at night" fetchpriority="high" />
+    </picture>
+    <div class="wrap hero__wrap">
+      <div class="hero__text">
+        <p class="eyebrow">Established 1927</p>
+        <h1 id="hero-title">Bringing Our Community Together Since 1927</h1>
+        <p>From winter nights on the rink to celebrations with family and friends, Northcote Community Centre has been a gathering place for generations.</p>
+        <div class="button-row">
+          <a class="button button--large" href="/rentals/#enquiry">Book a Rental</a>
+          <a class="button button--large button--outline" href="/public-skating/">View Skate Schedule</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap status-strip"><RinkStatus status={status} /></div>
+
+  <section class="section wrap" aria-labelledby="programs">
+    <h2 id="programs">Programs &amp; Facilities</h2>
+    <div class="cards">
+      {cards.map((card) => (
+        <article class="card">
+          <Photo name={card.image} alt={card.alt} sizes="(max-width: 800px) 100vw, 400px" />
+          <div class="card__text">
+            <h3>{card.title}</h3>
+            <p>{card.text}</p>
+            <a class="arrow-link" href={card.href}>{card.link} <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section section--white" aria-labelledby="rentals">
+    <div class="wrap split">
+      <div>
+        <h2 id="rentals">A place for your next gathering</h2>
+        <p class="lead">From birthday parties and family reunions to community meetings and special celebrations, Northcote Community Centre offers an affordable space to bring people together. The building features two kitchens.</p>
+        <RentalOptions prices={prices} />
+        <a class="button button--large" href="/rentals/#enquiry">Book a Rental</a>
+      </div>
+      <Photo class="rounded" name="hall-wide" alt="Long tables and blue chairs in front of a chalkboard that reads “Welcome to Northcote”, beside a decorated Christmas tree" sizes="(max-width: 1000px) 100vw, 560px" />
+    </div>
+  </section>
+
+  {next && (
+    <section class="section wrap" aria-label="Next event">
+      <p class="eyebrow eyebrow--dark">Coming up</p>
+      <EventCard event={next} />
+      <p><a class="arrow-link" href="/events/">View all events <span aria-hidden="true">→</span></a></p>
+    </section>
+  )}
+
+  <section class="section section--burgundy" aria-labelledby="history">
+    <div class="wrap split">
+      <Photo class="rounded" name="chalkboard" alt="Chalkboard with “Welcome to Northcote” written in white chalk under a silver garland" sizes="(max-width: 1000px) 100vw, 560px" />
+      <div>
+        <h2 id="history">Rooted in Our Community Since 1927</h2>
+        <p class="lead">Northcote Community Centre is a former one-room school house (S.S. No. 6 Admaston-Northcote) built in 1927. It remained in operation until 1966, and is now a community centre and outdoor rink.</p>
+        <a class="button button--large button--outline" href="/about/">Read our history</a>
+      </div>
+    </div>
+  </section>
+</Base>

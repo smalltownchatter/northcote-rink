@@ -1,0 +1,25 @@
+---
+import site from '../data/site.json';
+import type { Status } from '../lib/types.ts';
+import { timestamp } from '../lib/format.ts';
+
+interface Props { status: Status; heading?: 'h2' | 'p' }
+const { status, heading: Heading = 'p' } = Astro.props;
+const headline = { open: 'The rink is open', closed: 'The rink is closed' };
+---
+<div class:list={['rink-status', status.state && `rink-status--${status.state}`]}>
+  <span class="rink-status__icon" aria-hidden="true">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      {status.state === 'open' && <path d="M5 13l4.5 4.5L19 7" />}
+      {status.state === 'closed' && <path d="M6 6l12 12M18 6L6 18" />}
+      {!status.state && <path d="M12 6v8M12 18v.01" />}
+    </svg>
+  </span>
+  <div>
+    <Heading class="rink-status__title">{status.state ? headline[status.state] : 'Rink conditions'}</Heading>
+    {status.note && <p>{status.note}</p>}
+    {status.state && status.updatedAt
+      ? <p class="muted">Updated <time datetime={status.updatedAt}>{timestamp(status.updatedAt)}</time></p>
+      : <p>No update has been posted yet. To check before you come, call <a href={`tel:${site.phoneLink}`}>{site.phone}</a>.</p>}
+  </div>
+</div>

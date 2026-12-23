@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import PageTitle from '../components/PageTitle.astro';
+export const prerender = true;
+---
+<Base title="Page not found" noindex>
+  <PageTitle title="Page not found" intro="Sorry, we could not find that page." />
+  <div class="wrap section"><a class="button button--large" href="/">Back to the homepage</a></div>
+</Base>

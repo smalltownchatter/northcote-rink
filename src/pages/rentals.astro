@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import PageTitle from '../components/PageTitle.astro';
+import Photo from '../components/Photo.astro';
+import RentalForm from '../components/RentalForm.astro';
+import RentalOptions from '../components/RentalOptions.astro';
+import { loadPublic } from '../lib/content.ts';
+
+const prices = await loadPublic('prices');
+const gallery = [
+  { name: 'hall', alt: 'The main room with hardwood floors, wood panelling and tables set for a gathering' },
+  { name: 'hall-table', alt: 'A long table with blue chairs beside the chalkboards that line the walls' },
+  { name: 'welcome-table', alt: 'A serving table with a large coffee urn near the doorway' },
+];
+---
+<Base title="Rentals" description="Rent Northcote Community Centre for birthday parties, family reunions, meetings and celebrations.">
+  <PageTitle title="A place for your next gathering" intro="From birthday parties and family reunions to community meetings and special celebrations, Northcote Community Centre offers an affordable space to bring people together. The building features two kitchens." />
+  <section class="wrap section" aria-labelledby="pricing">
+    <h2 id="pricing">Rental options</h2>
+    <RentalOptions prices={prices} />
+    <a class="button button--large" href="#enquiry">Send an enquiry</a>
+  </section>
+  <section class="section section--white" aria-labelledby="photos">
+    <div class="wrap">
+      <h2 id="photos">See the space</h2>
+      <div class="gallery">
+        {gallery.map((photo) => <Photo class="rounded" {...photo} sizes="(max-width: 800px) 100vw, 400px" />)}
+      </div>
+    </div>
+  </section>
+  <section class="wrap section narrow" id="enquiry" aria-labelledby="enquiry-title">
+    <h2 id="enquiry-title">Rental enquiry</h2>
+    <p class="lead">Tell us about your plans. Sending this form does not confirm a booking.</p>
+    <RentalForm prices={prices} />
+  </section>
+</Base>

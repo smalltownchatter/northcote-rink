@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import PageTitle from '../components/PageTitle.astro';
+import Photo from '../components/Photo.astro';
+import RinkStatus from '../components/RinkStatus.astro';
+import { loadPublic } from '../lib/content.ts';
+import { lines } from '../lib/format.ts';
+
+const [status, schedule] = await Promise.all([loadPublic('status'), loadPublic('schedule')]);
+const rules = lines(schedule.rules);
+---
+<Base title="Public Skating" description="Skating schedule and rink conditions for the outdoor rink at Northcote Community Centre.">
+  <PageTitle title="Public Skating" intro="Lace up your skates and enjoy some time on the ice with family and friends." />
+  <div class="wrap section stack">
+    <section aria-label="Rink conditions"><RinkStatus status={status} heading="h2" /></section>
+    <div class="split split--top">
+      <section aria-labelledby="schedule">
+        <h2 id="schedule">Skating schedule</h2>
+        <p class="lead">{schedule.daytime}</p>
+        <h3>Outdoor lights</h3>
+        <dl class="hours">
+          <div><dt>Weekdays</dt><dd>{schedule.weekdayLights}</dd></div>
+          <div><dt>Friday and Saturday nights</dt><dd>{schedule.weekendLights}</dd></div>
+        </dl>
+        <h3>Canteen</h3>
+        <p>{schedule.canteenHours}</p>
+        <h3>Washrooms</h3>
+        <p>{schedule.washrooms}</p>
+      </section>
+      <Photo class="rounded" name="skating" height={675} alt="Children skating and playing hockey on the outdoor rink under the lights" sizes="(max-width: 1000px) 100vw, 560px" eager />
+    </div>
+    {rules.length > 0 && (
+      <section aria-labelledby="rules">
+        <h2 id="rules">Rink rules</h2>
+        <ul class="ticks">{rules.map((rule) => <li>{rule}</li>)}</ul>
+      </section>
+    )}
+  </div>
+</Base>

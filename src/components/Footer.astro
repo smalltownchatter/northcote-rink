@@ -1,0 +1,41 @@
+---
+import site from '../data/site.json';
+const social = site.social as { name: string; url: string }[];
+---
+<footer class="site-footer">
+  <div class="wrap site-footer__grid">
+    <div>
+      <img src="/images/logo.svg" width="96" height="96" alt="" />
+      <p class="site-footer__name">{site.name}</p>
+    </div>
+    <div>
+      <h2>Contact</h2>
+      <address>
+        <p><a href={`tel:${site.phoneLink}`}>{site.phone}</a></p>
+        <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+        <p>{site.street}<br />{site.town}</p>
+      </address>
+    </div>
+    <nav aria-label="Quick links">
+      <h2>Quick links</h2>
+      <ul>
+        <li><a href="/public-skating/">Skate schedule</a></li>
+        <li><a href="/events/">Events</a></li>
+        <li><a href="/rentals/">Rentals</a></li>
+        <li><a href="/merch/">Merch</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/contact/">Contact us</a></li>
+      </ul>
+    </nav>
+    {social.length > 0 && (
+      <div>
+        <h2>Follow us</h2>
+        <ul>{social.map(({ name, url }) => <li><a href={url}>{name}</a></li>)}</ul>
+      </div>
+    )}
+  </div>
+  <div class="wrap site-footer__end">
+    <p>Website made with care by Small Town Chatter.</p>
+    <p><a href="/admin/">Volunteer sign-in</a></p>
+  </div>
+</footer>

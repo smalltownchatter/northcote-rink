@@ -1,0 +1,34 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import { requireAdmin } from '../../../lib/admin.ts';
+import { load } from '../../../lib/content.ts';
+import { longDate, upcoming } from '../../../lib/format.ts';
+
+const denied = requireAdmin(Astro);
+if (denied) return denied;
+
+const events = await load('events');
+const coming = upcoming(events);
+const past = events.filter((event) => !coming.includes(event)).sort((a, b) => b.date.localeCompare(a.date));
+const groups = [
+  { title: 'Upcoming events', events: coming, empty: 'No upcoming events yet.' },
+  { title: 'Past events', events: past, empty: 'Events move here the day after they happen. Visitors no longer see them.' },
+];
+---
+<Admin title="Events">
+  <p><a class="button button--large" href="/admin/events/new/">Add an event</a></p>
+  {groups.map((group) => (
+    <section>
+      <h2>{group.title}</h2>
+      {group.events.length === 0 && <p>{group.empty}</p>}
+      <ul class="event-list">
+        {group.events.map((event) => (
+          <li>
+            <p><strong>{event.title}</strong><br />{longDate(event.date)}</p>
+            <a class="button button--outline-dark" href={`/admin/events/${event.id}/`}>Edit<span class="visually-hidden"> {event.title}</span></a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</Admin>

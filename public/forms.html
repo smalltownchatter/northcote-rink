@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Form definition</title>
+  </head>
+  <body>
+    <!-- Netlify reads this page at deploy time to learn the rental form's fields.
+         Keep the names here the same as in src/components/RentalForm.astro. -->
+    <form name="rental-enquiry" method="POST" data-netlify="true" netlify-honeypot="website" hidden>
+      <input name="name" />
+      <input name="email" type="email" />
+      <input name="phone" type="tel" />
+      <input name="preferred-date" type="date" />
+      <input name="rental-type" />
+      <input name="event-type" />
+      <textarea name="additional-information"></textarea>
+      <input name="website" />
+    </form>
+  </body>
+</html>

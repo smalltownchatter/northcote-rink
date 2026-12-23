@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import PageTitle from '../components/PageTitle.astro';
+import Photo from '../components/Photo.astro';
+import merch from '../data/merch.json';
+import site from '../data/site.json';
+import { money } from '../lib/format.ts';
+export const prerender = true;
+---
+<Base title="Merch" description="Northcote Community Centre clothing, hats, cups, pucks and keepsakes.">
+  <PageTitle title="Merch" intro="Your purchase helps support our community centre." />
+  <div class="wrap section">
+    <h2>Available merchandise</h2>
+    <ul class="products">
+      {merch.map((item, i) => (
+        <li class="card">
+          <Photo class={item.fit === 'contain' ? 'contain' : undefined} name={item.image} widths={item.widths} alt={item.alt} width={600} height={600} sizes="(max-width: 600px) 100vw, 380px" eager={i < 3} />
+          <div class="card__text">
+            <h3>{item.name}</h3>
+            <p>{item.details}</p>
+            <p class="product__price">{item.price === null ? 'Ask us for the price' : money(item.price)}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <section class="section section--white" aria-labelledby="ordering">
+    <div class="wrap narrow">
+      <h2 id="ordering">Ordering</h2>
+      <p class="lead">To ask about sizes, colours or placing an order, call <a href={`tel:${site.phoneLink}`}>{site.phone}</a> or email <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+    </div>
+  </section>
+</Base>

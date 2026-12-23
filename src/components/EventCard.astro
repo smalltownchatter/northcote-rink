@@ -1,0 +1,24 @@
+---
+import type { CommunityEvent } from '../lib/types.ts';
+import { clockTime, lines, longDate } from '../lib/format.ts';
+
+interface Props { event: CommunityEvent; eager?: boolean }
+const { event, eager = false } = Astro.props;
+---
+<article class="event" id={event.id}>
+  <div class:list={['event__photos', `event__photos--${event.photos.length}`]}>
+    {event.photos.map((photo, i) => (
+      <div><img src={photo.src} alt={photo.alt} loading={eager && i === 0 ? 'eager' : 'lazy'} decoding="async" /></div>
+    ))}
+  </div>
+  <div class="event__text">
+    <h2>{event.title}</h2>
+    <p class="event__when">
+      <time datetime={event.startTime ? `${event.date}T${event.startTime}` : event.date}>
+        {longDate(event.date)}{event.startTime && <>, <span class="nowrap">{clockTime(event.startTime)}</span></>}
+      </time>
+    </p>
+    {event.location && <p class="event__where">{event.location}</p>}
+    {lines(event.description).map((line) => <p>{line}</p>)}
+  </div>
+</article>

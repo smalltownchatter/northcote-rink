@@ -1,0 +1,25 @@
+{
+  "status": { "state": null, "note": "", "updatedAt": null },
+  "schedule": {
+    "weekdayLights": "6pm to 9pm",
+    "weekendLights": "6pm to 10:30pm",
+    "daytime": "Daytime skating is always available.",
+    "canteenHours": "Friday and Saturday evenings from 6pm to 9pm",
+    "washrooms": "Access to the washrooms will only be available when the canteen is open.",
+    "rules": ""
+  },
+  "prices": { "hourly": 40, "daily": 200 },
+  "events": [
+    {
+      "id": "fun-day-2027",
+      "title": "Annual Northcote Community Centre Fun Day",
+      "date": "2027-02-20",
+      "startTime": "08:30",
+      "location": "404 Northcote Rink Road",
+      "description": "Join in the fun at the Annual Northcote Community Centre Fun Day! The community will be kicking off the event at 8:30 a.m. with a delicious breakfast at 404 Northcote Rink Road!\n\nFollowed up by a day full of activities including: a Snowmobile Rally, Euchre Tournament, Kids & Adult Games, Live auction, and ticket draw.\n\nThe canteen will be open all day offering homemade chili, beans, lasagna, slices of pie, and other snacks!",
+      "photos": [
+        { "src": "/images/skating-1200.webp", "alt": "Children skating on the outdoor rink at Northcote on a winter night" }
+      ]
+    }
+  ]
+}

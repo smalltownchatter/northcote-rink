@@ -1,0 +1,49 @@
+---
+const links = [
+  ['/', 'Home'],
+  ['/public-skating/', 'Public Skating'],
+  ['/events/', 'Events'],
+  ['/rentals/', 'Rentals'],
+  ['/merch/', 'Merch'],
+  ['/about/', 'About'],
+] as const;
+const clean = (path: string) => path.replace(/\/$/, '') || '/';
+const here = clean(Astro.url.pathname);
+const current = (href: string) => (clean(href) === here ? 'page' : undefined);
+---
+<header class="site-header">
+  <div class="wrap site-header__row">
+    <a class="brand" href="/">
+      <img src="/images/logo.svg" width="76" height="76" alt="" />
+      <span class="brand__text"><span class="brand__name">Northcote</span> <span class="brand__sub">Community Centre</span></span>
+    </a>
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" hidden>
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+      Menu
+    </button>
+    <nav id="site-nav" class="site-nav" aria-label="Main">
+      <ul>
+        {links.map(([href, label]) => <li><a href={href} aria-current={current(href)}>{label}</a></li>)}
+        <li><a class="button" href="/contact/" aria-current={current('/contact/')}>Contact Us</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.menu-button')!;
+  const nav = document.querySelector<HTMLElement>('#site-nav')!;
+  const setOpen = (open: boolean) => {
+    button.setAttribute('aria-expanded', String(open));
+    nav.classList.toggle('is-open', open);
+  };
+  // Without JavaScript the links simply stay visible.
+  button.hidden = false;
+  nav.classList.add('is-collapsible');
+  button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+      button.focus();
+    }
+  });
+</script>

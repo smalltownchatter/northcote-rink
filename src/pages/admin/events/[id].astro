@@ -1,0 +1,136 @@
+---
+import { randomUUID } from 'node:crypto';
+import Admin from '../../../layouts/Admin.astro';
+import { requireAdmin } from '../../../lib/admin.ts';
+import { deletePhoto, load, savePhoto, updateEvents } from '../../../lib/content.ts';
+import { FormError, MAX_PHOTOS, parseEvent, parsePhotos } from '../../../lib/forms.ts';
+import type { EventPhoto } from '../../../lib/types.ts';
+
+const denied = requireAdmin(Astro);
+if (denied) return denied;
+
+const isNew = Astro.params.id === 'new';
+const existing = isNew ? undefined : (await load('events')).find((event) => event.id === Astro.params.id);
+if (!isNew && !existing) return Astro.redirect('/admin/events/', 303);
+
+let error: string | null = null;
+let entered: FormData | null = null;
+if (Astro.request.method === 'POST') {
+  entered = await Astro.request.formData();
+  const before = existing?.photos ?? [];
+  try {
+    if (existing && entered.get('action') === 'delete') {
+      await updateEvents((events) => events.filter((event) => event.id !== existing.id));
+      await Promise.all(before.map((photo) => deletePhoto(photo.src)));
+    } else {
+      const details = parseEvent(entered);
+      const slots = await parsePhotos(entered, before);
+      const photos: EventPhoto[] = await Promise.all(
+        slots.map(async (slot) =>
+          'keep' in slot ? slot.keep : { src: await savePhoto(slot.upload.data, slot.upload.type), alt: slot.upload.alt },
+        ),
+      );
+      const event = { id: existing?.id ?? randomUUID(), ...details, photos };
+      await updateEvents((events) =>
+        existing ? events.map((other) => (other.id === event.id ? event : other)) : [...events, event],
+      );
+      const dropped = before.filter((old) => !photos.some((photo) => photo.src === old.src));
+      await Promise.all(dropped.map((photo) => deletePhoto(photo.src)));
+    }
+    return Astro.redirect('/admin/events/?saved', 303);
+  } catch (cause) {
+    if (!(cause instanceof FormError)) throw cause;
+    error = cause.message;
+  }
+}
+type TextField = 'title' | 'date' | 'startTime' | 'location' | 'description';
+const value = (name: TextField) => (entered ? String(entered.get(name) ?? '') : (existing?.[name] ?? ''));
+const slots = Array.from({ length: MAX_PHOTOS }, (_, i) => ({ photo: existing?.photos[i], alt: entered?.get(`alt${i}`)?.toString() ?? existing?.photos[i]?.alt ?? '' }));
+---
+<Admin title={isNew ? 'Add an event' : 'Edit event'} error={error && `${error} If you had chosen new photos, please choose them again.`}>
+  <form method="POST" enctype="multipart/form-data" class="form" id="event-form">
+    <div class="field"><label for="title">Event name</label><input id="title" name="title" maxlength="120" value={value('title')} required /></div>
+    <div class="form__pair">
+      <div class="field"><label for="date">Date</label><input id="date" name="date" type="date" value={value('date')} required /></div>
+      <div class="field"><label for="startTime">Start time <span>(optional)</span></label><input id="startTime" name="startTime" type="time" value={value('startTime')} /></div>
+    </div>
+    <div class="field"><label for="location">Location <span>(optional)</span></label><input id="location" name="location" maxlength="200" value={value('location')} /></div>
+    <div class="field"><label for="description">Details</label><textarea id="description" name="description" rows="9" maxlength="5000" required>{value('description')}</textarea></div>
+
+    <h2>Photos</h2>
+    <p>Add one to three photos. Large photos are made smaller for you.</p>
+    {slots.map(({ photo, alt }, i) => (
+      <fieldset class="photo-slot">
+        <legend>Photo {i + 1}{i > 0 && ' (optional)'}</legend>
+        {photo && (
+          <>
+            <img src={photo.src} alt={`Current photo: ${photo.alt}`} />
+            <input type="hidden" name={`current${i}`} value={photo.src} />
+            <label class="check"><input type="checkbox" name={`remove${i}`} value="yes" /> Remove this photo</label>
+          </>
+        )}
+        <div class="field">
+          <label for={`photo${i}`}>{photo ? 'Replace with another photo' : 'Choose a photo'}</label>
+          <input id={`photo${i}`} name={`photo${i}`} type="file" accept="image/jpeg,image/png,image/webp" aria-describedby={`photo-status${i}`} />
+          <p class="form__hint" id={`photo-status${i}`} role="status"></p>
+        </div>
+        <div class="field">
+          <label for={`alt${i}`}>Describe this photo for people who cannot see it</label>
+          <input id={`alt${i}`} name={`alt${i}`} maxlength="200" value={alt} />
+        </div>
+      </fieldset>
+    ))}
+    <button class="button button--large" id="save-event">{isNew ? 'Publish event' : 'Save changes'}</button>
+  </form>
+
+  {existing && (
+    <details class="danger">
+      <summary>Delete this event</summary>
+      <p>This removes the event and its uploaded photos for good.</p>
+      <form method="POST"><button class="button" name="action" value="delete">Yes, delete this event</button></form>
+    </details>
+  )}
+</Admin>
+<script>
+  const MAX_SIDE = 1600;
+  const save = document.querySelector<HTMLButtonElement>('#save-event')!;
+  let working = 0;
+
+  async function shrink(file: File): Promise<File> {
+    const picture = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const scale = Math.min(1, MAX_SIDE / Math.max(picture.width, picture.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(picture.width * scale);
+    canvas.height = Math.round(picture.height * scale);
+    const context = canvas.getContext('2d')!;
+    context.fillStyle = '#fff'; // JPEG has no transparency.
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(picture, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.8));
+    if (!blob) throw new Error('The photo could not be converted.');
+    return new File([blob], 'photo.jpg', { type: 'image/jpeg' });
+  }
+
+  document.querySelectorAll<HTMLInputElement>('input[type="file"]').forEach((input) => {
+    const status = document.getElementById(input.getAttribute('aria-describedby')!)!;
+    input.addEventListener('change', async () => {
+      const file = input.files?.[0];
+      status.textContent = '';
+      if (!file) return;
+      working++;
+      save.disabled = true;
+      status.textContent = 'Getting the photo ready…';
+      try {
+        const files = new DataTransfer();
+        files.items.add(await shrink(file));
+        input.files = files.files;
+        status.textContent = 'Photo is ready.';
+      } catch {
+        input.value = '';
+        status.textContent = 'That file could not be opened as a photo. Please choose a JPG or PNG.';
+      } finally {
+        save.disabled = --working > 0;
+      }
+    });
+  });
+</script>
